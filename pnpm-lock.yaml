@@ -17,8 +17,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/contracts
       '@bini59/design':
-        specifier: github:bini59/324_bini59_design#v0.3.0
-        version: https://codeload.github.com/bini59/324_bini59_design/tar.gz/3f9da87d4ee0774c9edde75e0c7ead91ed810417(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: github:bini59/324_bini59_design#v0.3.1
+        version: https://codeload.github.com/bini59/324_bini59_design/tar.gz/4b2d87c24adf7e420ccf36861cac61b872f538e1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tailwindcss/vite':
         specifier: 4.3.3
         version: 4.3.3(vite@8.2.0(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.5))
@@ -232,9 +232,9 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@bini59/design@https://codeload.github.com/bini59/324_bini59_design/tar.gz/3f9da87d4ee0774c9edde75e0c7ead91ed810417':
-    resolution: {tarball: https://codeload.github.com/bini59/324_bini59_design/tar.gz/3f9da87d4ee0774c9edde75e0c7ead91ed810417}
-    version: 0.3.0
+  '@bini59/design@https://codeload.github.com/bini59/324_bini59_design/tar.gz/4b2d87c24adf7e420ccf36861cac61b872f538e1':
+    resolution: {tarball: https://codeload.github.com/bini59/324_bini59_design/tar.gz/4b2d87c24adf7e420ccf36861cac61b872f538e1}
+    version: 0.3.1
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -3063,7 +3063,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@bini59/design@https://codeload.github.com/bini59/324_bini59_design/tar.gz/3f9da87d4ee0774c9edde75e0c7ead91ed810417(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@bini59/design@https://codeload.github.com/bini59/324_bini59_design/tar.gz/4b2d87c24adf7e420ccf36861cac61b872f538e1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
