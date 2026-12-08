@@ -24,18 +24,19 @@ mq.addEventListener('change',apply);
 if(group)group.addEventListener('click',function(e){var b=e.target.closest('[role=radio]');if(!b)return;try{localStorage.setItem(KEY,b.getAttribute('data-value'));}catch(err){}apply();});
 apply();})();`;
 
-const TOKENS_CSS = `:root{--bg:#0a0a0a;--panel:#0f0f0f;--panel-2:#141414;--raise:#191919;--border:#242424;--border-strong:#333333;--fg:#ededed;--fg-2:#a1a1a1;--fg-3:#6f6f6f;--accent:#3b82f6;--accent-fg:#ffffff;--accent-soft:rgba(59,130,246,.14);--ok:#38b26b;--ok-soft:rgba(56,178,107,.12);--warn:#d9a441;--danger:#e5484d;--danger-soft:rgba(229,72,77,.12);--shadow:0 12px 32px rgba(0,0,0,.55);--skel:#1c1c1c;--skel-hi:#262626;--seg-active:#2e2e2e;--seg-shadow:none;color-scheme:dark}
-:root[data-theme='light']{--bg:#ffffff;--panel:#fafafa;--panel-2:#f4f4f4;--raise:#ffffff;--border:#e6e6e6;--border-strong:#d4d4d4;--fg:#111111;--fg-2:#5f5f5f;--fg-3:#8b8b8b;--accent:#0062d6;--accent-fg:#ffffff;--accent-soft:rgba(0,98,214,.1);--ok:#178a4c;--ok-soft:rgba(23,138,76,.1);--warn:#a36a00;--danger:#c62a2f;--danger-soft:rgba(198,42,47,.09);--shadow:0 12px 32px rgba(0,0,0,.12);--skel:#eeeeee;--skel-hi:#f7f7f7;--seg-active:#ffffff;--seg-shadow:0 1px 2px rgba(0,0,0,.1);color-scheme:light}
+const TOKENS_CSS = `:root{--grey-50:#f7f8fa;--grey-100:#f2f4f6;--grey-200:#e5e8eb;--grey-300:#d1d6db;--grey-400:#b0b8c1;--grey-500:#8b95a1;--grey-600:#6b7684;--grey-700:#4e5968;--grey-800:#333d4b;--grey-900:#191f28;--grey-950:#101216;--blue-50:#e8f3ff;--blue-100:#c9e2ff;--blue-200:#90c2ff;--blue-300:#64a8ff;--blue-400:#4593fc;--blue-500:#3182f6;--blue-600:#2272eb;--blue-700:#1b64da;--blue-800:#1957c2;--blue-900:#194aa6;--blue-950:#192a42;--green-50:#e8fbf4;--green-100:#c6f6e5;--green-200:#8eedce;--green-300:#52ddb3;--green-400:#20c997;--green-500:#00b87c;--green-600:#009c68;--green-700:#007d54;--green-800:#046344;--green-900:#064e37;--green-950:#032e20;--amber-50:#fff8e6;--amber-100:#ffecc0;--amber-200:#ffdc8a;--amber-300:#ffca57;--amber-400:#ffb72b;--amber-500:#f59f00;--amber-600:#d98600;--amber-700:#b56c00;--amber-800:#915404;--amber-900:#754208;--amber-950:#422202;--red-50:#ffeff0;--red-100:#ffd6d9;--red-200:#ffb0b6;--red-300:#ff8c95;--red-400:#ff6b76;--red-500:#f04452;--red-600:#d92b3a;--red-700:#b81f2d;--red-800:#961a25;--red-900:#7a1720;--red-950:#450a10;--font-sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;--font-mono:'Geist Mono',ui-monospace,SFMono-Regular,monospace;--radius-sm:6px;--radius:8px;--radius-lg:10px;--radius-xl:20px;--radius-pill:999px}
+:root,:root[data-theme='dark']{--bg:var(--grey-950);--panel:#1b1e24;--panel-2:#242830;--raise:#242830;--border:#2a2f38;--border-strong:#383f4b;--fg:var(--grey-100);--fg-2:var(--grey-400);--fg-3:var(--grey-600);--accent:var(--blue-400);--accent-fg:#ffffff;--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);--ok:var(--green-400);--ok-soft:color-mix(in srgb,var(--ok) 15%,transparent);--warn:var(--amber-400);--warn-soft:color-mix(in srgb,var(--warn) 15%,transparent);--danger:var(--red-400);--danger-soft:color-mix(in srgb,var(--danger) 15%,transparent);--shadow:0 12px 32px rgba(0,0,0,.55);--shadow-card:0 8px 24px rgba(0,0,0,.35);--skel:#1b1e24;--skel-hi:#242830;--seg-active:var(--grey-800);--seg-shadow:none;color-scheme:dark}
+:root[data-theme='light']{--bg:var(--grey-100);--panel:#ffffff;--panel-2:var(--grey-50);--raise:#ffffff;--border:var(--grey-200);--border-strong:var(--grey-300);--fg:var(--grey-900);--fg-2:var(--grey-700);--fg-3:var(--grey-500);--accent:var(--blue-700);--accent-fg:#ffffff;--accent-soft:color-mix(in srgb,var(--accent) 10%,transparent);--ok:var(--green-800);--ok-soft:color-mix(in srgb,var(--ok) 11%,transparent);--warn:var(--amber-800);--warn-soft:color-mix(in srgb,var(--warn) 12%,transparent);--danger:var(--red-700);--danger-soft:color-mix(in srgb,var(--danger) 10%,transparent);--shadow:0 12px 32px rgba(0,0,0,.12);--shadow-card:0 6px 20px rgba(0,0,0,.06);--skel:var(--grey-200);--skel-hi:var(--grey-100);--seg-active:#ffffff;--seg-shadow:0 1px 2px rgba(0,0,0,.1);color-scheme:light}
 :root[data-theme] body,:root[data-theme] body *{transition:background-color .12s ease,border-color .12s ease,color .12s ease}`;
 
 const BASE_CSS = `*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 input,button,select,textarea{font-family:inherit}
 input:focus-visible,button:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--accent-soft);outline-offset:1px}
 ::placeholder{color:var(--fg-3)}
-.mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
+.mono{font-family:var(--font-mono)}
 .muted{color:var(--fg-2)}
 .dim{color:var(--fg-3)}
 .spacer{flex:1}
@@ -82,7 +83,7 @@ const COMPONENT_CSS = `.topbar{position:sticky;top:0;z-index:20;display:flex;ali
 .badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:var(--panel-2);color:var(--fg-3)}
 .badge--ok{background:var(--accent-soft);color:var(--accent)}
 .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--fg-3)}
-.dot--ok{background:var(--ok);box-shadow:0 0 0 3px rgba(56,178,107,.16)}
+.dot--ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
 .dot--warn{background:var(--warn)}
 .hint{font-size:11.5px;color:var(--fg-3)}
 .note{font-size:12px;color:var(--fg-3)}
@@ -202,7 +203,8 @@ export function layout(options: {
   return `<!doctype html><html lang="ko"><head><script${nonceAttr}>${THEME_BOOT_SCRIPT}</script>` +
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(options.title)}</title>` +
+    `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">` +
     `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
-    `<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">` +
+    `<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">` +
     `<style>${portalCss()}${options.extraCss ?? ''}</style></head><body>${options.body}${script}</body></html>`;
 }
