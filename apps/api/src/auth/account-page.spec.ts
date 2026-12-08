@@ -172,13 +172,16 @@ describe('renderAccountPage', () => {
 });
 
 describe('renderAccountLoginPage', () => {
-  it('keeps the branded provider buttons untouched', () => {
+  it('keeps the branded provider buttons unified and compliant', () => {
     const html = renderAccountLoginPage();
     expect(html).toContain('oauth-google');
     expect(html).toContain('oauth-kakao');
-    expect(html).toContain('Google 계정으로 로그인');
+    expect(html).toContain('Google로 로그인');
     expect(html).toContain('카카오 로그인');
+    expect(html).toContain('border-radius:9999px');
     expect(html).toContain('#fee500');
+    expect(html).toContain('#131314');
+    expect(html).toContain('#747775');
     expect(html).toContain('href="/client/login/google"');
   });
 

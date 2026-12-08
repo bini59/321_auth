@@ -14,7 +14,7 @@ const GOOGLE_MARK = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" fo
 const KAKAO_MARK = `<svg class="mark" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path fill="#000000" d="M9 1C4.03 1 0 4.13 0 7.99c0 2.5 1.68 4.69 4.2 5.94-.14.5-.9 3.2-.93 3.4 0 0-.02.16.09.22.1.06.23.01.23.01.28-.04 3.3-2.17 3.83-2.54.52.07 1.05.11 1.58.11 4.97 0 9-3.13 9-6.99C18 4.13 13.97 1 9 1z"/></svg>`;
 
 const BRANDS: Record<BrandProvider, Brand> = {
-  google: { label: 'Google 계정으로 로그인', mark: GOOGLE_MARK },
+  google: { label: 'Google로 로그인', mark: GOOGLE_MARK },
   kakao: { label: '카카오 로그인', mark: KAKAO_MARK },
 };
 
@@ -39,7 +39,21 @@ export function providerMark(provider: string): string {
 }
 
 export function providerButtonCss(): string {
-  return `.oauth{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;height:40px;padding:0 12px;margin:0 0 10px;text-decoration:none;font-size:14px;line-height:20px;font-weight:500}.oauth .mark{flex:none;width:18px;height:18px}.oauth .label{white-space:nowrap;color:inherit;font-size:inherit}.oauth-google{background:#fff;border:1px solid #747775;border-radius:4px;color:#1f1f1f;font-family:'Google Sans',Roboto,system-ui,-apple-system,'Segoe UI',sans-serif}.oauth-kakao{background:#fee500;border:0;border-radius:12px;color:rgba(0,0,0,.85);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}.oauth-unconfigured{opacity:.45}`;
+  return [
+    `.oauth{display:grid;grid-template-columns:18px minmax(0,1fr) 18px;align-items:center;column-gap:12px;box-sizing:border-box;width:100%;height:48px;padding:0 18px;margin:0 0 10px;border:1px solid transparent;border-radius:9999px;text-decoration:none;font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.01em}`,
+    `.oauth:hover{text-decoration:none}`,
+    `.oauth:focus-visible{outline:2px solid var(--accent);outline-offset:2px}`,
+    `.oauth:not(.oauth-unconfigured):active{transform:translateY(1px)}`,
+    `.oauth .mark{display:block;width:18px;height:18px}`,
+    `.oauth .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:inherit;font-size:inherit}`,
+    `.oauth-google,:root[data-theme='dark'] .oauth-google{background:#131314;border-color:#8e918f;color:#e3e3e3;font-family:'Google Sans',Roboto,var(--font-sans)}`,
+    `.oauth-google:not(.oauth-unconfigured):hover,:root[data-theme='dark'] .oauth-google:not(.oauth-unconfigured):hover{background:#1f1f21;border-color:#a8aba9}`,
+    `:root[data-theme='light'] .oauth-google{background:#ffffff;border-color:#747775;color:#1f1f1f}`,
+    `:root[data-theme='light'] .oauth-google:not(.oauth-unconfigured):hover{background:#f8f9fa;border-color:#5f6368;box-shadow:0 1px 2px rgba(60,64,67,.16)}`,
+    `.oauth-kakao{background:#fee500;border-color:transparent;color:rgba(0,0,0,.85);font-family:var(--font-sans)}`,
+    `.oauth-kakao:not(.oauth-unconfigured):hover{background:#f5dc00}`,
+    `.oauth-unconfigured{opacity:.45;cursor:not-allowed}`,
+  ].join('');
 }
 
 export function providerButton(

@@ -30,14 +30,27 @@ describe('renderLoginPage', () => {
     const html = renderLoginPage(CLIENT, 'archive', 'https://archive.bini59.dev/home');
     expect(html).toContain('oauth-google');
     expect(html).toContain('oauth-kakao');
+    expect(html).toContain('Google로 로그인');
+    expect(html).toContain('카카오 로그인');
     expect(html).toContain('#fee500');
     expect(html).toContain('client_id=archive');
     expect(html).toContain(`return_to=${encodeURIComponent('https://archive.bini59.dev/home')}`);
   });
 
+  it('unifies pill shape, 48px height, left-fixed mark alignment, and theme-aware Google styling', () => {
+    const html = renderLoginPage(CLIENT, 'archive', 'https://archive.bini59.dev/home');
+    expect(html).toContain('border-radius:9999px');
+    expect(html).toContain('height:48px');
+    expect(html).toContain('grid-template-columns:18px minmax(0,1fr) 18px');
+    expect(html).toContain(":root[data-theme='dark'] .oauth-google{background:#131314;border-color:#8e918f;color:#e3e3e3");
+    expect(html).toContain(":root[data-theme='light'] .oauth-google{background:#ffffff;border-color:#747775;color:#1f1f1f}");
+    expect(html).toContain('.oauth-kakao{background:#fee500;border-color:transparent;color:rgba(0,0,0,.85)');
+    expect(html).toContain('.oauth-unconfigured{opacity:.45;cursor:not-allowed}');
+  });
+
   it('lets the provider label inherit the brand colour and size instead of the generic .label rule', () => {
     expect(renderLoginPage(CLIENT, 'archive', 'https://archive.bini59.dev/home')).toContain(
-      '.oauth .label{white-space:nowrap;color:inherit;font-size:inherit}',
+      '.oauth .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:inherit;font-size:inherit}',
     );
   });
 
