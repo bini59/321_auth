@@ -29,7 +29,7 @@ export function ConsoleShell({ section, onOpenPalette, children }: { section: Se
       user={user}
       onLogout={() => logout.mutate()}
       profilePlacement="sidebar"
-      sidebarFoot={<ThemeToggle />}
+      sidebarFoot={<ThemeToggle className="w-full" />}
       crumb={<><span className="mono">auth</span><span>/</span><strong>{TITLE[section]}</strong></>}
       topbarActions={(
         <>

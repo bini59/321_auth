@@ -330,7 +330,7 @@ ${summary}${noticeBanner(account.notice)}
 
 export function renderAccountLoginPage(nonce = ''): string {
   const body = loginShell({
-    mark: `<span class="lmark" style="background:var(--fg);color:var(--bg)" aria-hidden="true">A</span>`,
+    mark: `<span class="lmark lmark--brand" aria-hidden="true">A</span>`,
     name: 'bini59.dev 계정',
     host: 'auth.bini59.dev',
     footer: `<span>계정 설정 · 로그인 수단 · 활성 세션</span>` +
