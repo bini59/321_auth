@@ -1,35 +1,15 @@
-/* apps/admin/src/styles/style.css — index.css 에서 디자인 시스템 base.css 다음에 import. 셸(사이드바/탑바)은 디자인 시스템 AppShell 이 그린다. */
+/* apps/admin/src/styles/style.css — index.css 에서 디자인 시스템 base.css 다음에 import. 셸(사이드바/탑바)과 기본 타이포·토큰은 디자인 시스템이 맡는다. */
 
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-input, button, select, textarea { font-family: inherit; }
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
-::placeholder { color: var(--fg-3); }
-.mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; }
+.mono { font-family: var(--font-mono); }
 .muted { color: var(--fg-2); }
 .dim { color: var(--fg-3); }
 .spacer { flex: 1; }
 
-/* ---------- chrome (login brand, topbar widgets, page head) ---------- */
-.brand { display: flex; align-items: center; gap: 9px; padding: 4px 6px 0; }
-.brand-mark {
-  width: 24px; height: 24px; border-radius: 6px; background: var(--fg); color: var(--bg);
-  display: grid; place-items: center; font-weight: 700; font-size: 12px;
-}
-.brand-name { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
-
+/* ---------- chrome (topbar widgets, page head) ---------- */
 .cmdk-btn {
   display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 9px 0 10px;
   border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
-  color: var(--fg-3); font-size: 12.5px; cursor: pointer; min-width: 190px;
+  color: var(--fg-2); font-size: 12.5px; cursor: pointer; min-width: 190px;
 }
 .cmdk-btn:hover { border-color: var(--border-strong); }
 @media (max-width: 720px) {
@@ -37,7 +17,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
   .cmdk-btn .cmdk-label, .cmdk-btn .spacer, .cmdk-btn kbd { display: none; }
 }
 kbd {
-  font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 1px 5px;
+  font-family: var(--font-mono); font-size: 11px; padding: 1px 5px;
   border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--fg-3);
 }
 .status-pill {
@@ -46,7 +26,7 @@ kbd {
   font-size: 12.5px; color: var(--fg-2); white-space: nowrap;
 }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
-.dot--ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(56, 178, 107, 0.16); }
+.dot--ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
 .dot--down { background: var(--danger); }
 .avatar {
   width: 28px; height: 28px; border-radius: 50%; background: var(--panel-2);
@@ -99,14 +79,6 @@ kbd {
 .search svg { position: absolute; left: 10px; top: 9px; color: var(--fg-3); }
 .checkbox { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--fg-2); cursor: pointer; }
 .checkbox input { accent-color: var(--accent); }
-
-.seg { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); }
-.seg button {
-  flex: 1; min-width: 34px; height: 24px; display: grid; place-items: center; padding: 0 11px;
-  border: 0; border-radius: 5px; cursor: pointer; font-size: 12.5px;
-  background: transparent; color: var(--fg-3);
-}
-.seg button.active { background: var(--seg-active); color: var(--fg); box-shadow: var(--seg-shadow); }
 
 .switch {
   width: 34px; height: 19px; border-radius: 20px; border: 0; padding: 2px; cursor: pointer;
@@ -186,7 +158,7 @@ table.data tr.inactive { opacity: 0.55; }
 .ops-layout { display: grid; grid-template-columns: 1fr 320px; gap: 12px; align-items: start; }
 @media (max-width: 900px) { .ops-layout { grid-template-columns: 1fr; } }
 .audit-action {
-  font-size: 12px; font-family: 'Geist Mono', ui-monospace, monospace; padding: 2px 7px;
+  font-size: 12px; font-family: var(--font-mono); padding: 2px 7px;
   border-radius: 5px; background: var(--panel-2); border: 1px solid var(--border);
 }
 
@@ -205,7 +177,7 @@ table.data tr.inactive { opacity: 0.55; }
 /* ---------- login ---------- */
 .login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .login-inner { width: 100%; max-width: 380px; }
-.login-card { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); padding: 26px; }
+.login-card { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow-card); padding: 26px; }
 .login-card h1 { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
 .login-card p { margin: 0 0 22px; color: var(--fg-2); font-size: 13.5px; }
 .login-card label { display: block; font-size: 12.5px; color: var(--fg-2); margin-bottom: 7px; }

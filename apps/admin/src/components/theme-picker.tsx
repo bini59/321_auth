@@ -2,27 +2,27 @@ import { useTheme, type ThemePreference } from '@/hooks/use-theme';
 
 const PREVIEW: Record<ThemePreference, React.JSX.Element> = {
   light: (
-    <div className="theme-preview" style={{ border: '1px solid #e6e6e6', background: '#fff' }}>
-      <div style={{ width: 26, background: '#fafafa', borderRight: '1px solid #e6e6e6' }} />
+    <div className="theme-preview" style={{ border: '1px solid #e5e8eb', background: '#f2f4f6' }}>
+      <div style={{ width: 26, background: '#ffffff', borderRight: '1px solid #e5e8eb' }} />
       <div style={{ flex: 1, padding: 7, display: 'grid', gap: 4, alignContent: 'start' }}>
-        <div style={{ height: 5, width: '60%', background: '#e6e6e6', borderRadius: 3 }} />
-        <div style={{ height: 5, width: '40%', background: '#efefef', borderRadius: 3 }} />
+        <div style={{ height: 5, width: '60%', background: '#d1d6db', borderRadius: 3 }} />
+        <div style={{ height: 5, width: '40%', background: '#e5e8eb', borderRadius: 3 }} />
       </div>
     </div>
   ),
   dark: (
-    <div className="theme-preview" style={{ border: '1px solid #242424', background: '#0a0a0a' }}>
-      <div style={{ width: 26, background: '#0f0f0f', borderRight: '1px solid #242424' }} />
+    <div className="theme-preview" style={{ border: '1px solid #2a2f38', background: '#101216' }}>
+      <div style={{ width: 26, background: '#1b1e24', borderRight: '1px solid #2a2f38' }} />
       <div style={{ flex: 1, padding: 7, display: 'grid', gap: 4, alignContent: 'start' }}>
-        <div style={{ height: 5, width: '60%', background: '#2b2b2b', borderRadius: 3 }} />
-        <div style={{ height: 5, width: '40%', background: '#1e1e1e', borderRadius: 3 }} />
+        <div style={{ height: 5, width: '60%', background: '#383f4b', borderRadius: 3 }} />
+        <div style={{ height: 5, width: '40%', background: '#242830', borderRadius: 3 }} />
       </div>
     </div>
   ),
   system: (
     <div className="theme-preview" style={{ border: '1px solid var(--border)' }}>
-      <div style={{ flex: 1, background: '#fff', borderRight: '1px solid #e6e6e6' }} />
-      <div style={{ flex: 1, background: '#0a0a0a' }} />
+      <div style={{ flex: 1, background: '#f2f4f6', borderRight: '1px solid #e5e8eb' }} />
+      <div style={{ flex: 1, background: '#101216' }} />
     </div>
   ),
 };

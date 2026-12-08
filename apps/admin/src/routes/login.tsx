@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ThemeToggle } from '@bini59/design';
+import { Brand, ThemeToggle } from '@bini59/design';
 import { authApi } from '@/api';
 import { BRAND } from '@/components/nav';
 
@@ -18,9 +18,8 @@ function LoginPage() {
   return (
     <main className="login-page">
       <div className="login-inner">
-        <div className="brand" style={{ padding: 0, marginBottom: 26 }}>
-          <div className="brand-mark" style={{ width: 26, height: 26, borderRadius: 7, fontSize: 13 }}>A</div>
-          <span className="brand-name" style={{ fontSize: 14 }}>{BRAND.name}</span>
+        <div style={{ marginBottom: 22 }}>
+          <Brand brand={{ mark: 'A', name: BRAND.name }} />
         </div>
 
         <div className="login-card">
