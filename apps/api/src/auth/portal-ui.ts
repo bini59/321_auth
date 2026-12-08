@@ -103,21 +103,21 @@ const COMPONENT_CSS = `.topbar{position:sticky;top:0;z-index:20;display:flex;ali
 /** 로그인 화면 전용 셸. 서비스 카드 하나를 가운데 둔다. */
 const LOGIN_SHELL_CSS = `.lpage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .lpage .topbar{position:static;border-bottom:0;background:transparent}
-.lstage{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px 20px 64px}
-.lcard{width:100%;max-width:400px;padding:36px 32px 24px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
-.lmark{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;font-size:22px;font-weight:700;overflow:hidden}
-.lmark img{width:56px;height:56px;object-fit:cover;display:block}
-.ltitle{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
-.lhost{margin-top:4px;font-size:12.5px;color:var(--fg-3)}
-.lnotice{margin:8px 0 24px;font-size:14px;color:var(--fg-2)}
-.lcard .alert{width:100%;margin:0 0 16px;text-align:left}
+.lstage{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px 20px 64px}
+.lcard{width:100%;max-width:400px;padding:36px 32px 24px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--panel);box-shadow:var(--shadow-card);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.lmark{width:56px;height:56px;border-radius:14px;border:1px solid var(--border);background:var(--panel-2);display:grid;place-items:center;margin-bottom:18px;font-size:22px;font-weight:700;overflow:hidden}
+.lmark--brand{background:var(--fg);color:var(--bg);border-color:transparent}
+.lmark img{width:100%;height:100%;object-fit:cover;display:block}
+.ltitle{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.3;color:var(--fg);text-wrap:balance;overflow-wrap:anywhere}
+.lhost{margin-top:6px;font-size:12px;color:var(--fg-3)}
+.lnotice{margin:8px 0 24px;font-size:14px;line-height:1.5;color:var(--fg-2);text-wrap:balance}
+.lcard .alert{width:100%;margin:0 0 16px;padding:10px 14px;border-radius:var(--radius-lg);font-size:13px;line-height:1.45;text-align:left}
 .lbuttons{width:100%;display:grid;gap:12px}
-.lbuttons .oauth{margin:0;height:48px}
-.lbuttons .oauth:hover{filter:brightness(.95)}
-.lbuttons .oauth:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.lfoot{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--fg-3);text-align:left}
-.lrow{display:flex;align-items:center;gap:7px;min-width:0}
-.ltrunc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`;
+.lbuttons .oauth{margin:0}
+.lfoot{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:12px;line-height:1.4;color:var(--fg-3);text-align:left}
+.lrow{display:inline-flex;align-items:center;gap:7px;min-width:0;flex-shrink:0}
+.ltrunc{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2)}
+@media (max-width:480px){.lpage .topbar{padding:0 16px}.lstage{padding:12px 16px 40px}.lcard{padding:28px 20px 20px;border-radius:16px}.ltitle{font-size:20px}}`;
 
 export function loginShellCss(): string {
   return LOGIN_SHELL_CSS;
