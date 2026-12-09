@@ -3,11 +3,11 @@ name: Deploy
 on:
   push:
     branches: [main]
-  # 이 workflow 는 검증 + 이미지 빌드까지만 한다. 운영(auth.bini59.dev)은 Oracle k3s 의 auth namespace 이고
-  # bini59/homelab apps/auth/auth.yaml 에서 auth-app 이미지 태그(sha-<commit>)를 바꿔 커밋하면 Flux 가 배포한다.
-  # 태그를 올리기 전에 새 이미지로 node apps/api/dist/db/migrate.js 를 한 번 실행한다(일회성 Job: env 는 Secret auth/env,
-  # imagePullSecrets ghcr-pull). 이전 self-hosted deploy job 의 migrate → clients 확인 → 재기동 순서를 그대로 따른다.
-  # (Postgres/Redis → SQLite 전환 runbook 은 docs/database.md 참고. 운영은 아직 Postgres 버전이다.)
+  # 이 workflow 는 검증 + 이미지 빌드/푸시(linux/arm64)까지만 수행한다.
+  # main 푸시 시 GHCR 에 ghcr.io/bini59/321_auth:sha-<40자 commit>-<unix_ts> 태그가 푸시되면,
+  # Oracle k3s(auth namespace) 의 Flux ImagePolicy(bini59/homelab apps/auth/image.yaml)가
+  # 최신 태그를 감지해 apps/auth/auth.yaml 을 자동 갱신하고 배포한다.
+  # 기동 시 auth.yaml 의 initContainers(migrate)가 SQLite 마이그레이션과 clients 가드를 자동 수행한다.
   workflow_dispatch:
 
 # 같은 시점 다중 배포 차단
@@ -54,7 +54,7 @@ jobs:
       contents: read
       packages: write
     outputs:
-      image_tag: sha-${{ github.sha }}
+      image_tag: sha-${{ github.sha }}-${{ steps.ts.outputs.value }}
     steps:
       - uses: actions/checkout@v4
 
@@ -73,12 +73,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Generate build timestamp
+        id: ts
+        run: echo "value=$(date +%s)" >> "$GITHUB_OUTPUT"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
+            type=raw,value=sha-${{ github.sha }}-${{ steps.ts.outputs.value }}
             type=raw,value=latest
             type=sha,prefix=sha-,format=long
             type=sha,prefix=sha-
