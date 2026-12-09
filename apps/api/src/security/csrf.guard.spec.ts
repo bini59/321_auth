@@ -20,8 +20,9 @@ describe('CsrfGuard origin check', () => {
     expect(guard.canActivate(ctx(undefined))).toBe(true);
   });
 
-  it('rejects other same-site subdomains even with a matching token', () => {
+  it('rejects other same-site subdomains and Origin: null even with a matching token', () => {
     expect(() => new CsrfGuard().canActivate(ctx('https://evil.bini59.dev'))).toThrow('cross-origin request');
+    expect(() => new CsrfGuard().canActivate(ctx('null'))).toThrow('cross-origin request');
   });
 
   it('admin guard accepts only the auth origin', () => {
