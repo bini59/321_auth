@@ -30,6 +30,7 @@ import { InvalidProfileImageError, ProfileService } from '../profile/profile.ser
 import { renderAccountLoginPage, renderAccountPage } from './account-page';
 import { cspNonce } from './portal-ui';
 import { cookieOptions, setOauthStateCookie } from './cookies';
+import { resolveLocale } from './i18n';
 
 @Controller()
 export class AccountController {
@@ -44,8 +45,11 @@ export class AccountController {
 
   @Get('client')
   async clientPortal(@Req() req: Request, @Res() res: Response) {
+    const locale = resolveLocale(req, res);
     const account = await this.account(req);
-    if (!account) return res.status(401).type('html').send(renderAccountLoginPage(cspNonce(res)));
+    if (!account) {
+      return res.status(401).type('html').send(renderAccountLoginPage(cspNonce(res), locale, '/client'));
+    }
     const csrf = randomBytes(16).toString('base64url');
     res.cookie('csrf', csrf, cookieOptions({ httpOnly: false }));
     const [memberships, sessions] = await Promise.all([
@@ -62,15 +66,33 @@ export class AccountController {
     if (validatedReturnTo) {
       allowFormActionOrigin(res, new URL(validatedReturnTo).origin);
     }
+    const portalParams = new URLSearchParams();
+    if (req.query.onboarding === '1') portalParams.set('onboarding', '1');
+    if (clientId && validatedReturnTo) {
+      portalParams.set('client_id', clientId);
+      portalParams.set('return_to', validatedReturnTo);
+    }
+    if (authError) portalParams.set('auth_error', authError);
+    if (notice) portalParams.set('notice', notice);
+    const currentUrl = portalParams.size > 0 ? `/client?${portalParams.toString()}` : '/client';
     return res
       .type('html')
-      .send(renderAccountPage({ ...account, memberships, sessions, authError, notice, clientId, returnTo: validatedReturnTo }, csrf, cspNonce(res)));
+      .send(
+        renderAccountPage(
+          { ...account, memberships, sessions, authError, notice, clientId, returnTo: validatedReturnTo },
+          csrf,
+          cspNonce(res),
+          locale,
+          currentUrl,
+        ),
+      );
   }
 
   @Get('client/login/:provider')
-  async accountLogin(@Param('provider') providerStr: string, @Res() res: Response) {
+  async accountLogin(@Param('provider') providerStr: string, @Req() req: Request, @Res() res: Response) {
     const provider = providerStr as ProviderName;
     if (!PROVIDERS[provider]) throw new BadRequestException('unknown provider');
+    resolveLocale(req, res);
     const url = await this.oidc.buildAccountAuthUrl(provider, 'account-login');
     setOauthStateCookie(res, url);
     return res.redirect(302, url);
