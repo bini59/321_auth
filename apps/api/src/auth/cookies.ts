@@ -14,8 +14,19 @@ export function cookieOptions(userOpts: CookieOptions = {}): CookieOptions {
   };
 }
 
+export const LOCALE_COOKIE = 'auth_lang';
+
 export function oauthStateCookieOptions(overrides: CookieOptions = {}): CookieOptions {
   return cookieOptions({ domain: undefined, httpOnly: true, maxAge: 10 * 60 * 1000, ...overrides });
+}
+
+export function localeCookieOptions(overrides: CookieOptions = {}): CookieOptions {
+  return cookieOptions({
+    domain: undefined,
+    httpOnly: true,
+    maxAge: 365 * 24 * 60 * 60 * 1000,
+    ...overrides,
+  });
 }
 
 export function setOauthStateCookie(res: Response, url: string) {

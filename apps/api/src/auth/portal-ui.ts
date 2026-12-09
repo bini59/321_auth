@@ -1,6 +1,7 @@
 // 계정 포털/로그인 화면의 공통 셸. admin 콘솔(apps/admin/src)과 같은 디자인 언어를 쓴다.
 // 토큰은 디자인 시스템(@bini59/design, src/tokens/theme.css), 컴포넌트 규칙은 apps/admin/src/styles/style.css 에서 옮겨왔다.
 import type { Response } from 'express';
+import { buildLangHref, type Locale } from './i18n';
 
 const THEME_STORAGE_KEY = 'auth-client.theme';
 
@@ -50,8 +51,10 @@ const COMPONENT_CSS = `.topbar{position:sticky;top:0;z-index:20;display:flex;ali
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--panel-2);border:1px solid var(--border);display:grid;place-items:center;font-size:11.5px;font-weight:600;color:var(--fg-2);overflow:hidden;flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .seg{display:flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2)}
-.seg button{flex:1;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;cursor:pointer;background:transparent;color:var(--fg-3)}
-.seg button[aria-checked='true']{background:var(--seg-active);color:var(--fg);box-shadow:var(--seg-shadow)}
+.seg button,.seg a{flex:1;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;cursor:pointer;background:transparent;color:var(--fg-3);text-decoration:none}
+.seg a{padding:0 8px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.seg a:hover{color:var(--fg);text-decoration:none}
+.seg button[aria-checked='true'],.seg a[aria-current='true']{background:var(--seg-active);color:var(--fg);box-shadow:var(--seg-shadow)}
 .page{max-width:620px;margin:0 auto;padding:30px 20px 90px}
 .page-head{margin-bottom:16px}
 .page-head h1{font-size:21px;font-weight:600;letter-spacing:-.02em}
@@ -117,7 +120,7 @@ const LOGIN_SHELL_CSS = `.lpage{min-height:100vh;min-height:100dvh;display:flex;
 .lfoot{width:100%;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:12px;line-height:1.4;color:var(--fg-3);text-align:left}
 .lrow{display:inline-flex;align-items:center;gap:7px;min-width:0;flex-shrink:0}
 .ltrunc{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2)}
-@media (max-width:480px){.lpage .topbar{padding:0 16px}.lstage{padding:12px 16px 40px}.lcard{padding:28px 20px 20px;border-radius:16px}.ltitle{font-size:20px}}`;
+@media (max-width:480px){.topbar{gap:8px;padding:0 16px}.lpage .topbar{padding:0 16px}.lstage{padding:12px 16px 40px}.lcard{padding:28px 20px 20px;border-radius:16px}.ltitle{font-size:20px}}`;
 
 export function loginShellCss(): string {
   return LOGIN_SHELL_CSS;
@@ -135,10 +138,16 @@ export function loginShell(options: {
   notice: string;
   buttons: string;
   block?: string;
+  locale?: Locale;
+  currentUrl?: string;
 }): string {
+  const locale = options.locale ?? 'ko';
+  const heading = locale === 'en'
+    ? `Sign in to ${escapeHtml(options.name)}`
+    : `${escapeHtml(options.name)}에 로그인`;
   const host = options.host ? `<span class="lhost mono">${escapeHtml(options.host)}</span>` : '';
-  return `<div class="lpage">${topbar()}<main class="lstage"><section class="lcard">${options.mark}
-<h1 class="ltitle">${escapeHtml(options.name)}에 로그인</h1>${host}
+  return `<div class="lpage">${topbar({ locale, currentUrl: options.currentUrl })}<main class="lstage"><section class="lcard">${options.mark}
+<h1 class="ltitle">${heading}</h1>${host}
 <p class="lnotice">${escapeHtml(options.notice)}</p>${options.block ?? ''}
 <div class="lbuttons">${options.buttons}</div>
 <div class="lfoot">${options.footer}</div>
@@ -165,30 +174,58 @@ export const UPLOAD_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill
  * @bini59/design 의 ThemeToggle 과 같은 3단 세그먼트. 서버는 system 을 활성으로 그리고,
  * THEME_TOGGLE_SCRIPT 가 저장된 값으로 aria-checked 를 다시 맞춘다.
  */
-export function themeToggle(): string {
+export function themeToggle(locale: Locale = 'ko'): string {
+  const labels = locale === 'en'
+    ? { group: 'Theme', light: 'Light', dark: 'Dark', system: 'System' }
+    : { group: '테마', light: '라이트', dark: '다크', system: '시스템' };
   const options: Array<[string, string, string]> = [
-    ['light', '라이트', SUN_ICON],
-    ['dark', '다크', MOON_ICON],
-    ['system', '시스템', SYSTEM_ICON],
+    ['light', labels.light, SUN_ICON],
+    ['dark', labels.dark, MOON_ICON],
+    ['system', labels.system, SYSTEM_ICON],
   ];
   const buttons = options
     .map(([value, label, icon]) =>
       `<button type="button" role="radio" data-value="${value}" aria-checked="${value === 'system'}" title="${label}" aria-label="${label}">${icon}</button>`,
     )
     .join('');
-  return `<div class="seg" role="radiogroup" aria-label="테마" data-theme-toggle>${buttons}</div>`;
+  return `<div class="seg" role="radiogroup" aria-label="${labels.group}" data-theme-toggle>${buttons}</div>`;
 }
 
-export function avatar(url: string | null, name: string | null, size: number): string {
+export function langToggle(locale: Locale = 'ko', currentUrl = ''): string {
+  const label = locale === 'en' ? 'Language' : '언어';
+  const items: Array<[Locale, string]> = [
+    ['ko', 'KO'],
+    ['en', 'EN'],
+  ];
+  const links = items
+    .map(([code, text]) => {
+      const href = escapeHtml(buildLangHref(currentUrl, code));
+      const current = code === locale ? ' aria-current="true"' : '';
+      return `<a href="${href}" lang="${code}" hreflang="${code}"${current}>${text}</a>`;
+    })
+    .join('');
+  return `<nav class="seg" aria-label="${label}" data-lang-toggle>${links}</nav>`;
+}
+
+export function avatar(url: string | null, name: string | null, size: number, locale: Locale = 'ko'): string {
   const initial = escapeHtml((name || '?').slice(0, 1).toUpperCase());
   const style = ` style="width:${size}px;height:${size}px;font-size:${Math.max(11.5, Math.round(size / 2.6))}px"`;
-  const inner = url ? `<img src="${escapeHtml(url)}" alt="프로필 사진">` : initial;
+  const alt = locale === 'en' ? 'Profile photo' : '프로필 사진';
+  const inner = url ? `<img src="${escapeHtml(url)}" alt="${alt}">` : initial;
   return `<span class="avatar"${style}>${inner}</span>`;
 }
 
-export function topbar(options: { avatarUrl?: string | null; name?: string | null; signedIn?: boolean } = {}): string {
-  const right = options.signedIn ? avatar(options.avatarUrl ?? null, options.name ?? null, 28) : '';
-  return `<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span class="brand-name">계정</span><span class="brand-host mono">bini59.dev</span></div><div class="spacer"></div>${themeToggle()}${right}</header>`;
+export function topbar(options: {
+  avatarUrl?: string | null;
+  name?: string | null;
+  signedIn?: boolean;
+  locale?: Locale;
+  currentUrl?: string;
+} = {}): string {
+  const locale = options.locale ?? 'ko';
+  const brandName = locale === 'en' ? 'Account' : '계정';
+  const right = options.signedIn ? avatar(options.avatarUrl ?? null, options.name ?? null, 28, locale) : '';
+  return `<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span class="brand-name">${brandName}</span><span class="brand-host mono">bini59.dev</span></div><div class="spacer"></div>${langToggle(locale, options.currentUrl)}${themeToggle(locale)}${right}</header>`;
 }
 
 export function layout(options: {
@@ -197,10 +234,12 @@ export function layout(options: {
   body: string;
   extraCss?: string;
   script?: string;
+  locale?: Locale;
 }): string {
+  const locale = options.locale ?? 'ko';
   const nonceAttr = options.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : '';
   const script = options.script ? `<script${nonceAttr}>${options.script}</script>` : '';
-  return `<!doctype html><html lang="ko"><head><script${nonceAttr}>${THEME_BOOT_SCRIPT}</script>` +
+  return `<!doctype html><html lang="${locale}"><head><script${nonceAttr}>${THEME_BOOT_SCRIPT}</script>` +
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(options.title)}</title>` +
     `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">` +

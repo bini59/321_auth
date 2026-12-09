@@ -194,6 +194,72 @@ describe('renderAccountPage', () => {
     expect(completedPortal).not.toContain('name="client_id"');
     expect(completedPortal).not.toContain('name="return_to"');
   });
+
+  it('renders the account portal completely in English without leftover Korean text', () => {
+    const html = renderAccountPage(
+      {
+        ...BASE,
+        name: 'Jane Doe',
+        notice: 'profile_saved',
+        authError: 'identity_already_linked',
+        memberships: [
+          { clientId: 'archive', clientName: 'Archive', themeColor: '#3b82f6', role: 'member', status: 'active', lastSeenAt: null },
+          { clientId: 'old', clientName: 'OldApp', themeColor: null, role: 'member', status: 'withdrawn', lastSeenAt: null },
+          { clientId: 'paused', clientName: 'PausedApp', themeColor: null, role: 'member', status: 'suspended', lastSeenAt: null },
+        ],
+        sessions: [
+          { id: 'sid-1', current: true, lastSeenAt: Date.now(), ua: 'Mozilla/5.0 (Macintosh) Chrome/124.0', ip: '203.0.113.7' },
+          { id: 'sid-2', current: false, lastSeenAt: Date.now() - 5 * 60_000, ua: 'KAKAOTALK', ip: '' },
+        ],
+      },
+      'csrf-token',
+      '',
+      'en',
+      '/client?lang=en',
+    );
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<title>Account · bini59.dev</title>');
+    expect(html).toContain('Profile');
+    expect(html).toContain('Changes saved.');
+    expect(html).toContain('Sign-in methods');
+    expect(html).toContain('This sign-in method is already linked to another account.');
+    expect(html).toContain('Connected apps');
+    expect(html).toContain('Withdrawn');
+    expect(html).toContain('Suspended');
+    expect(html).toContain('Active sessions');
+    expect(html).toContain('Current session');
+    expect(html).toContain('KakaoTalk In-App');
+    expect(html).toContain('Unknown address');
+    expect(html).toContain('Delete account');
+    expect(html).toContain('Confirm account deletion');
+    expect(html).toContain('Sign out');
+    expect(html).not.toMatch(/[가-힣]/);
+  });
+
+  it('renders onboarding completely in English without leftover Korean text', () => {
+    const html = renderAccountPage(
+      {
+        ...BASE,
+        profileCompleted: false,
+        name: null,
+        notice: 'name_invalid',
+        clientId: 'n2c',
+        returnTo: 'https://n2c.bini59.dev/',
+      },
+      'csrf-token',
+      '',
+      'en',
+      '/client?onboarding=1&lang=en',
+    );
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<title>Set your name · bini59.dev</title>');
+    expect(html).toContain('Enter your name');
+    expect(html).toContain('Name must be 2–40 characters.');
+    expect(html).toContain('Verified');
+    expect(html).toContain('Continue');
+    expect(html).toContain('data-lang-toggle');
+    expect(html).not.toMatch(/[가-힣]/);
+  });
 });
 
 describe('renderAccountLoginPage', () => {
@@ -233,5 +299,18 @@ describe('renderAccountLoginPage', () => {
     expect(html).toContain('계정 설정 · 로그인 수단 · 활성 세션');
     expect(html).toContain('dot dot--ok');
     expect(html).toContain('정상');
+  });
+
+  it('renders account login completely in English without leftover Korean text', () => {
+    const html = renderAccountLoginPage('', 'en', '/client?lang=en');
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<title>Account · bini59.dev</title>');
+    expect(html).toContain('<h1 class="ltitle">Sign in to bini59.dev Account</h1>');
+    expect(html).toContain('Sign in to manage your account settings.');
+    expect(html).toContain('Sign in with Google');
+    expect(html).toContain('Login with Kakao');
+    expect(html).toContain('Account settings · Sign-in methods · Active sessions');
+    expect(html).toContain('>OK<');
+    expect(html).not.toMatch(/[가-힣]/);
   });
 });
