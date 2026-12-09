@@ -27,6 +27,7 @@ import { AdminSessionService } from '../admin/admin-session.service';
 import { cspNonce } from './portal-ui';
 import { renderLoginPage } from './login-page';
 import { cookieOptions, oauthStateCookieOptions, setOauthStateCookie } from './cookies';
+import { resolveLocale } from './i18n';
 
 const SECURE = ENV.authOrigin.startsWith('https://');
 
@@ -56,6 +57,7 @@ export class AuthController {
       q.return_to ? String(q.return_to) : undefined,
       client,
     );
+    const locale = resolveLocale(req, res);
 
     // 이미 로그인되어 있으면 즉시 통과 (SSO 핵심)
     const sid: string | undefined = req.cookies?.sid;
@@ -68,12 +70,18 @@ export class AuthController {
       ...cookieOptions({ httpOnly: false }),
     });
 
+    const loginParams = new URLSearchParams({ client_id: client.client_id, return_to: returnTo });
+    if (q.error) loginParams.set('error', String(q.error));
+    const currentUrl = `/login?${loginParams.toString()}`;
+
     const html = renderLoginPage(
       client,
       client.client_id,
       returnTo,
       q.error ? String(q.error) : undefined,
       cspNonce(res),
+      locale,
+      currentUrl,
     );
     res.type('html').send(html);
   }
@@ -90,6 +98,7 @@ export class AuthController {
       req.query.return_to ? String(req.query.return_to) : undefined,
       client,
     );
+    resolveLocale(req, res);
     const url = await this.oidc.buildAuthUrl(provider, client.client_id, returnTo);
     setOauthStateCookie(res, url);
     return res.redirect(302, url);

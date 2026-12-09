@@ -16,6 +16,12 @@ describe('describeDevice', () => {
     expect(describeDevice('')).toBe('알 수 없는 기기');
     expect(describeDevice(null)).toBe('알 수 없는 기기');
   });
+
+  it('localizes KakaoTalk in-app browser and fallback in en mode', () => {
+    expect(describeDevice('Mozilla/5.0 (iPhone) KAKAOTALK', 'ko')).toBe('카카오톡 인앱 · iPhone');
+    expect(describeDevice('Mozilla/5.0 (iPhone) KAKAOTALK', 'en')).toBe('KakaoTalk In-App · iPhone');
+    expect(describeDevice('', 'en')).toBe('Unknown device');
+  });
 });
 
 describe('describeOrigin', () => {
@@ -23,6 +29,7 @@ describe('describeOrigin', () => {
     expect(describeOrigin('203.0.113.7')).toBe('203.0.113.7');
     expect(describeOrigin('   ')).toBe('주소 미확인');
     expect(describeOrigin(null)).toBe('주소 미확인');
+    expect(describeOrigin(null, 'en')).toBe('Unknown address');
   });
 });
 
@@ -34,6 +41,15 @@ describe('relativeTime', () => {
     expect(relativeTime(now - 5 * 60_000, now)).toBe('5분 전');
     expect(relativeTime(now - 3 * 3_600_000, now)).toBe('3시간 전');
     expect(relativeTime(now - 2 * 86_400_000, now)).toBe('2일 전');
+  });
+
+  it('describes recent activity in English when locale is en', () => {
+    expect(relativeTime(now - 30_000, now, 'en')).toBe('Just now');
+    expect(relativeTime(now - 5 * 60_000, now, 'en')).toBe('5m ago');
+    expect(relativeTime(now - 3 * 3_600_000, now, 'en')).toBe('3h ago');
+    expect(relativeTime(now - 2 * 86_400_000, now, 'en')).toBe('2d ago');
+    expect(relativeTime(null, now, 'en')).toBe('No record');
+    expect(relativeTime('not a date', now, 'en')).toBe('No record');
   });
 
   it('drops to a date once the gap passes a week', () => {

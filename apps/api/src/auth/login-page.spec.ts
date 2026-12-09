@@ -97,4 +97,34 @@ describe('renderLoginPage', () => {
   it('nonces the inline theme script when a nonce is supplied', () => {
     expect(renderLoginPage(CLIENT, 'archive', 'https://a.bini59.dev/', undefined, 'n0nce')).toContain('<script nonce="n0nce">');
   });
+
+  it('renders lang="ko" and a language toggle by default', () => {
+    const html = renderLoginPage(CLIENT, 'archive', 'https://archive.bini59.dev/home', undefined, '', 'ko', '/login?client_id=archive');
+    expect(html).toContain('<html lang="ko">');
+    expect(html).toContain('data-lang-toggle');
+    expect(html).toContain('href="/login?client_id=archive&amp;lang=en"');
+  });
+
+  it('renders natural English without leftover Korean text in en mode', () => {
+    const html = renderLoginPage(
+      CLIENT,
+      'archive',
+      'https://archive.bini59.dev/home',
+      'access_denied',
+      '',
+      'en',
+      '/login?client_id=archive&return_to=https%3A%2F%2Farchive.bini59.dev%2Fhome&lang=en',
+    );
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<title>Sign in · Archive</title>');
+    expect(html).toContain('<h1 class="ltitle">Sign in to Archive</h1>');
+    expect(html).toContain('Continue with your bini59.dev account.');
+    expect(html).toContain('Unable to sign in (access_denied)');
+    expect(html).toContain('Sign in with Google');
+    expect(html).toContain('Login with Kakao');
+    expect(html).toContain('aria-label="Language"');
+    expect(html).toContain('aria-label="Theme"');
+    expect(html).toContain('lang=ko');
+    expect(html).not.toMatch(/[가-힣]/);
+  });
 });
