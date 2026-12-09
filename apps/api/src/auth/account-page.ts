@@ -47,6 +47,8 @@ export interface AccountPageData {
   sessions: AccountSessionView[];
   authError?: string | null;
   notice?: string | null;
+  clientId?: string | null;
+  returnTo?: string | null;
 }
 
 const LINKABLE_PROVIDERS = ['google', 'kakao'] as const;
@@ -303,12 +305,18 @@ export function renderOnboardingPage(account: AccountPageData, csrf: string, non
     ? `<div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2);margin:0 0 16px">${providerMark(provider)}<span class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(account.email || '이메일 없음')}</span><span class="spacer"></span><span class="badge badge--ok">인증됨</span></div>`
     : '';
 
+  const returnFields = account.clientId && account.returnTo
+    ? `<input type="hidden" name="client_id" value="${escapeHtml(account.clientId)}">` +
+      `<input type="hidden" name="return_to" value="${escapeHtml(account.returnTo)}">`
+    : '';
+
   const body = `<main class="centered"><div class="solo" style="max-width:400px">
 <div class="solo-card" style="padding:26px">
 <h1>이름을 등록해주세요</h1>
 <p style="margin-bottom:22px">서비스에 표시될 이름입니다. 나중에 계정 화면에서 바꿀 수 있습니다.</p>
 ${summary}${noticeBanner(account.notice)}
 <form method="post" action="/account/profile${csrfQuery}">
+${returnFields}
 <div class="field"><label class="label" for="onboarding-name">이름</label>
 <input class="input" id="onboarding-name" name="name" placeholder="2–40자" required minlength="2" maxlength="40" autocomplete="name" autofocus style="height:34px"></div>
 <button class="btn btn--primary btn--block" type="submit" style="height:36px;margin-top:14px">시작하기</button>

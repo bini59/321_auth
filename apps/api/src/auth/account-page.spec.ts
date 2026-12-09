@@ -169,6 +169,31 @@ describe('renderAccountPage', () => {
     expect(html).toContain('이름은 2–40자로 입력해주세요.');
     expect(html).toContain('role="alert"');
   });
+
+  it('preserves client_id and return_to as escaped hidden inputs on the onboarding form', () => {
+    const html = page({
+      profileCompleted: false,
+      name: null,
+      clientId: 'n2c',
+      returnTo: 'https://n2c.bini59.dev/cal?a=1&b="x"',
+    });
+    expect(html).toContain('<input type="hidden" name="client_id" value="n2c">');
+    expect(html).toContain('<input type="hidden" name="return_to" value="https://n2c.bini59.dev/cal?a=1&amp;b=&quot;x&quot;">');
+  });
+
+  it('omits onboarding return hidden inputs when absent or when profile is already completed', () => {
+    const onboardingWithoutReturn = page({ profileCompleted: false, name: null });
+    expect(onboardingWithoutReturn).not.toContain('name="client_id"');
+    expect(onboardingWithoutReturn).not.toContain('name="return_to"');
+
+    const completedPortal = page({
+      profileCompleted: true,
+      clientId: 'n2c',
+      returnTo: 'https://n2c.bini59.dev/',
+    });
+    expect(completedPortal).not.toContain('name="client_id"');
+    expect(completedPortal).not.toContain('name="return_to"');
+  });
 });
 
 describe('renderAccountLoginPage', () => {

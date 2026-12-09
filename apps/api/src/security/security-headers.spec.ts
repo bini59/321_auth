@@ -117,7 +117,7 @@ describe('portal form submission with security headers and CsrfGuard', () => {
   );
   Reflect.defineMetadata(
     'design:paramtypes',
-    [OidcService, SessionService, UsersService, MembershipsService, ProfileService],
+    [ClientsService, OidcService, SessionService, UsersService, MembershipsService, ProfileService],
     AccountController,
   );
 

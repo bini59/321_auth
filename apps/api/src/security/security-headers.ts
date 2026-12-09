@@ -24,3 +24,11 @@ export function installSecurityHeaders(app: INestApplication): void {
     referrerPolicy: { policy: 'same-origin' },
   }));
 }
+
+/** 온보딩 폼 제출 후 검증된 외부 앱(return_to)으로 302 이동할 때 Chrome/Safari의 form-action 'self' 차단을 피한다. */
+export function allowFormActionOrigin(res: Response, origin: string): void {
+  const header = res.getHeader('content-security-policy');
+  if (typeof header !== 'string') return;
+  const updated = header.replace(/form-action\s+'self'/, `form-action 'self' ${origin}`);
+  if (updated !== header) res.setHeader('content-security-policy', updated);
+}

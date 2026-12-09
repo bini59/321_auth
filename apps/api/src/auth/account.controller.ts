@@ -19,11 +19,13 @@ import { Throttle } from '@nestjs/throttler';
 import { randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { PROVIDERS, type ProviderName } from '../config/env';
+import { ClientsService } from '../clients/clients.service';
 import { OidcService } from '../oidc/oidc.service';
 import { SessionService } from '../sessions/session.service';
 import { UsersService } from '../users/users.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { CsrfGuard } from '../security/csrf.guard';
+import { allowFormActionOrigin } from '../security/security-headers';
 import { InvalidProfileImageError, ProfileService } from '../profile/profile.service';
 import { renderAccountLoginPage, renderAccountPage } from './account-page';
 import { cspNonce } from './portal-ui';
@@ -32,6 +34,7 @@ import { cookieOptions, setOauthStateCookie } from './cookies';
 @Controller()
 export class AccountController {
   constructor(
+    private readonly clients: ClientsService,
     private readonly oidc: OidcService,
     private readonly sessions: SessionService,
     private readonly users: UsersService,
@@ -51,9 +54,17 @@ export class AccountController {
     ]);
     const authError = req.query.auth_error ? String(req.query.auth_error) : null;
     const notice = req.query.notice ? String(req.query.notice) : null;
+    const rawClientId = typeof req.query.client_id === 'string' ? req.query.client_id.trim() : '';
+    const validatedReturnTo = !account.profileCompleted
+      ? await this.resolveReturnTo(rawClientId, req.query.return_to)
+      : null;
+    const clientId = validatedReturnTo ? rawClientId : null;
+    if (validatedReturnTo) {
+      allowFormActionOrigin(res, new URL(validatedReturnTo).origin);
+    }
     return res
       .type('html')
-      .send(renderAccountPage({ ...account, memberships, sessions, authError, notice }, csrf, cspNonce(res)));
+      .send(renderAccountPage({ ...account, memberships, sessions, authError, notice, clientId, returnTo: validatedReturnTo }, csrf, cspNonce(res)));
   }
 
   @Get('client/login/:provider')
@@ -107,14 +118,28 @@ export class AccountController {
 
   @Post('account/profile')
   @UseGuards(CsrfGuard)
-  async submitAccountProfile(@Req() req: Request, @Body() body: { name?: unknown }, @Res() res: Response) {
+  async submitAccountProfile(
+    @Req() req: Request,
+    @Body() body: { name?: unknown; client_id?: unknown; return_to?: unknown },
+    @Res() res: Response,
+  ) {
     try {
       await this.saveAccountName(req, body);
     } catch (error) {
-      if (error instanceof BadRequestException) return res.redirect(302, '/client?notice=name_invalid');
+      if (error instanceof BadRequestException) {
+        const params = new URLSearchParams({ notice: 'name_invalid' });
+        const clientId = typeof body.client_id === 'string' ? body.client_id.trim() : '';
+        const returnTo = await this.resolveReturnTo(clientId, body.return_to);
+        if (clientId && returnTo) {
+          params.set('client_id', clientId);
+          params.set('return_to', returnTo);
+        }
+        return res.redirect(302, `/client?${params.toString()}`);
+      }
       throw error;
     }
-    return res.redirect(302, '/client?notice=profile_saved');
+    const returnTo = await this.resolveReturnTo(body.client_id, body.return_to);
+    return res.redirect(302, returnTo ?? '/client?notice=profile_saved');
   }
 
   @Post('account/avatar')
@@ -155,6 +180,21 @@ export class AccountController {
     await this.sessions.revokeAll(session.userId);
     res.clearCookie('sid', cookieOptions());
     return res.status(204).send();
+  }
+
+  private async resolveReturnTo(clientId: unknown, returnTo: unknown): Promise<string | null> {
+    const cid = typeof clientId === 'string' ? clientId.trim() : '';
+    const rawReturnTo = typeof returnTo === 'string' ? returnTo.trim() : '';
+    if (!cid || !rawReturnTo) return null;
+    const client = await this.clients.find(cid);
+    if (!client || !client.is_active) return null;
+    const validated = this.oidc.validateReturnTo(rawReturnTo, client);
+    try {
+      if (new URL(rawReturnTo).toString() !== validated) return null;
+    } catch {
+      return null;
+    }
+    return validated;
   }
 
   private async saveAccountName(req: Request, body: { name?: unknown }) {

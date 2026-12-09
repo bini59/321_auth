@@ -19,6 +19,8 @@ const { ClientsService } = require('../../dist/clients/clients.service.js');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { OidcService } = require('../../dist/oidc/oidc.service.js');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
+const { validateReturnTo } = require('../../dist/oidc/return-to.js');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { SessionService } = require('../../dist/sessions/session.service.js');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { UsersService } = require('../../dist/users/users.service.js');
@@ -70,7 +72,7 @@ class FakeUsers {
   async upsertFromProvider() { return USER_ID; }
   async linkIdentity(userId: string) { this.linkedUserId = userId; }
   async requestDeletion() { this.deleted = true; }
-  async updateProfile(userId: string, name?: string, avatarUrl?: string) { if (name != null) this.name = name; if (avatarUrl != null) this.avatarUrl = avatarUrl; return this.findById(userId); }
+  async updateProfile(userId: string, name?: string, avatarUrl?: string) { if (name != null) this.name = name; if (avatarUrl != null) this.avatarUrl = avatarUrl; this.profileCompleted = true; return this.findById(userId); }
   async identities() { return [{ provider: 'google', linkedAt: '2026-08-07T00:00:00.000Z' }]; }
 }
 
@@ -97,7 +99,7 @@ class FakeMemberships {
 class FakeOidc {
   private readonly states = new Map<string, { provider: string; clientId: string | null; returnTo: string; mode?: string; existingUserId?: string; existingSessionId?: string; expiresAt: number }>();
   constructor(private readonly providerOrigin: string) {}
-  validateReturnTo(returnTo: string | undefined, client: { allowed_origins: string[]; default_redirect: string }) { return returnTo ?? (client.default_redirect || `${this.providerOrigin}/logged-in`); }
+  validateReturnTo(returnTo: string | undefined, client: { allowed_origins: string[]; default_redirect: string }) { return validateReturnTo(returnTo, client); }
   async buildAuthUrl(provider: string, clientId: string | null, returnTo: string, opts: { mode?: string; existingUserId?: string; existingSessionId?: string } = {}) {
     const state = `${provider}-${this.states.size + 1}`;
     this.states.set(state, { provider, clientId, returnTo, ...opts, expiresAt: Date.now() + 600_000 });
@@ -369,6 +371,103 @@ test('the portal name form rejects a too-short name and says so in the portal', 
 
   await page.goto(`${origin}/client?notice=name_invalid`);
   await expect(page.getByRole('alert')).toHaveText('이름은 2–40자로 입력해주세요.');
+});
+
+test('onboarding name submission redirects back to the originating app return_to', async ({ page }) => {
+  const users = app.get(UsersService) as unknown as FakeUsers;
+  users.deleted = false;
+  users.profileCompleted = false;
+  const targetReturnTo = `${origin}/logged-in?from=app`;
+  try {
+    await page.goto(`${origin}/login?client_id=alpha&return_to=${encodeURIComponent(targetReturnTo)}`);
+    await page.locator('a[href*="/login/google"]').click();
+    await expect(page).toHaveURL(/\/client\?onboarding=1/);
+    const onboardingUrl = new URL(page.url());
+    expect(onboardingUrl.searchParams.get('client_id')).toBe('alpha');
+    expect(onboardingUrl.searchParams.get('return_to')).toBe(targetReturnTo);
+
+    await page.locator('input[name="name"]').fill('신규유저');
+    await page.locator('form[action^="/account/profile"] button[type="submit"]').click();
+    await expect(page).toHaveURL(targetReturnTo);
+    expect(users.profileCompleted).toBe(true);
+    expect(users.name).toBe('신규유저');
+  } finally {
+    users.profileCompleted = true;
+    users.deleted = false;
+  }
+});
+
+test('onboarding preserves return_to across name validation failure and redirects on retry', async ({ page }) => {
+  const users = app.get(UsersService) as unknown as FakeUsers;
+  users.deleted = false;
+  users.profileCompleted = false;
+  const targetReturnTo = `${origin}/logged-in?retry=1`;
+  try {
+    await page.goto(`${origin}/login?client_id=alpha&return_to=${encodeURIComponent(targetReturnTo)}`);
+    await page.locator('a[href*="/login/google"]').click();
+    await expect(page).toHaveURL(/\/client\?onboarding=1/);
+
+    const csrf = (await page.context().cookies(origin)).find((cookie) => cookie.name === 'csrf')!.value;
+    const failed = await page.request.post(`${origin}/account/profile?csrf=${encodeURIComponent(csrf)}`, {
+      form: { name: 'a', client_id: 'alpha', return_to: targetReturnTo },
+      maxRedirects: 0,
+    });
+    expect(failed.status()).toBe(302);
+    const failedUrl = new URL(failed.headers().location!, origin);
+    expect(failedUrl.pathname).toBe('/client');
+    expect(failedUrl.searchParams.get('notice')).toBe('name_invalid');
+    expect(failedUrl.searchParams.get('client_id')).toBe('alpha');
+    expect(failedUrl.searchParams.get('return_to')).toBe(targetReturnTo);
+
+    await page.goto(failedUrl.toString());
+    await expect(page.getByRole('alert')).toHaveText('이름은 2–40자로 입력해주세요.');
+    await expect(page.locator('input[name="client_id"]')).toHaveValue('alpha');
+    await expect(page.locator('input[name="return_to"]')).toHaveValue(targetReturnTo);
+
+    await page.locator('input[name="name"]').fill('재입력유저');
+    await page.locator('form[action^="/account/profile"] button[type="submit"]').click();
+    await expect(page).toHaveURL(targetReturnTo);
+  } finally {
+    users.profileCompleted = true;
+    users.deleted = false;
+  }
+});
+
+test('onboarding rejects tampered external return_to and falls back to /client', async ({ page }) => {
+  const users = app.get(UsersService) as unknown as FakeUsers;
+  users.deleted = false;
+  users.profileCompleted = false;
+  try {
+    await login(page, 'google');
+    await page.goto(`${origin}/client?onboarding=1&client_id=alpha&return_to=${encodeURIComponent('https://evil.example/phish')}`);
+    await expect(page.locator('input[name="client_id"]')).toHaveCount(0);
+    await expect(page.locator('input[name="return_to"]')).toHaveCount(0);
+
+    const csrf = (await page.context().cookies(origin)).find((cookie) => cookie.name === 'csrf')!.value;
+    const tampered = await page.request.post(`${origin}/account/profile?csrf=${encodeURIComponent(csrf)}`, {
+      form: { name: '정상유저', client_id: 'alpha', return_to: 'https://evil.example/phish' },
+      maxRedirects: 0,
+    });
+    expect(tampered.status()).toBe(302);
+    expect(tampered.headers().location).toBe('/client?notice=profile_saved');
+
+    const unknownClient = await page.request.post(`${origin}/account/profile?csrf=${encodeURIComponent(csrf)}`, {
+      form: { name: '정상유저', client_id: 'missing', return_to: `${origin}/logged-in` },
+      maxRedirects: 0,
+    });
+    expect(unknownClient.status()).toBe(302);
+    expect(unknownClient.headers().location).toBe('/client?notice=profile_saved');
+
+    const inactiveClient = await page.request.post(`${origin}/account/profile?csrf=${encodeURIComponent(csrf)}`, {
+      form: { name: '정상유저', client_id: 'inactive', return_to: `${origin}/logged-in` },
+      maxRedirects: 0,
+    });
+    expect(inactiveClient.status()).toBe(302);
+    expect(inactiveClient.headers().location).toBe('/client?notice=profile_saved');
+  } finally {
+    users.profileCompleted = true;
+    users.deleted = false;
+  }
 });
 
 test('logout, all-session logout, suspended membership, and deletion are enforced', async ({ page }) => {
