@@ -214,7 +214,11 @@ export class AuthController {
     if (ctx.mode === 'account-login' || ctx.mode === 'account-link') return res.redirect(302, ctx.returnTo);
     const freshUser = await this.users.findById(userId);
     if (freshUser && !freshUser.profile_completed_at) {
-      return res.redirect(302, `${ENV.authOrigin}/client?onboarding=1`);
+      const onboardingUrl = new URL(`${ENV.authOrigin}/client`);
+      onboardingUrl.searchParams.set('onboarding', '1');
+      if (ctx.clientId) onboardingUrl.searchParams.set('client_id', ctx.clientId);
+      if (ctx.returnTo) onboardingUrl.searchParams.set('return_to', ctx.returnTo);
+      return res.redirect(302, onboardingUrl.toString());
     }
     return res.redirect(302, ctx.returnTo);
   }
